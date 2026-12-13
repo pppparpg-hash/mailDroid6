@@ -26,4 +26,9 @@
     <string name="phone_ppi_auto">авто</string>
     <string name="phone_ppi_hint">Сколько пикселей на дюйм думает iPhone: от 100 до 1000. Пусто или 0 — авто.</string>
     <string name="phone_ppi_bad">DPI должен быть от 100 до 1000</string>
+    <string name="settings_debug">Отладка</string>
+    <string name="settings_debug_detail">%1$d из %2$d включено · эксперименты</string>
+    <string name="settings_debug_on">вкл</string>
+    <string name="settings_debug_off">выкл</string>
+    <string name="settings_debug_hint">Каждый флаг передаётся iOS как --guest-env KEY=1. ikernel принимает не больше 16 за запуск, остальные отбрасываются. Неизвестные iOS имена игнорирует.</string>
 </resources>

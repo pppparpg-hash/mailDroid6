@@ -26,7 +26,7 @@ import java.io.InputStream;
  * own (AndroidManifest.xml), so that opening it leaves iOS's where it is.
  */
 public final class SettingsActivity extends Activity {
-    private enum Page { MAIN, ABOUT, LICENSES, TEXT }
+    private enum Page { MAIN, ABOUT, LICENSES, TEXT, DEBUG }
 
     private Ui ui;
     private int WHITE, GREY, GREEN, RED;  // the palette (Ui), under the names the code reads
@@ -149,6 +149,7 @@ public final class SettingsActivity extends Activity {
         switch (page) {
             case MAIN: main(); break;
             case ABOUT: about(); break;
+            case DEBUG: debug(); break;
             case LICENSES: licenses(); break;
             case TEXT: text(); break;
         }
@@ -270,6 +271,9 @@ public final class SettingsActivity extends Activity {
         row(g, getString(R.string.diag_title), null, v -> diagnostics.show(this));
         row(g, getString(R.string.exit_title), getString(R.string.exit_detail), v -> ExitReport.preview(this));
         g = group(null);
+        row(g, getString(R.string.settings_debug), getString(R.string.settings_debug_detail, DebugFlags.enabled(
+                getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE)).size(), DebugFlags.KEYS.length),
+                v -> go(Page.DEBUG));
         row(g, getString(R.string.settings_about), null, v -> go(Page.ABOUT));
         row(g, getString(R.string.settings_licenses), null, v -> go(Page.LICENSES));
     }
@@ -397,6 +401,22 @@ public final class SettingsActivity extends Activity {
                 })
                 .setNeutralButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** Experiments: every flag is handed to the guest as --guest-env; iOS honours what it knows. */
+    private void debug() {
+        title.setText(R.string.settings_debug);
+        android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
+        LinearLayout g = group(getString(R.string.settings_debug));
+        for (String key : DebugFlags.KEYS) {
+            boolean on = DebugFlags.on(prefs, key);
+            ui.switchRow(g, key, getString(on ? R.string.settings_debug_on : R.string.settings_debug_off), on,
+                    (button, checked) -> {
+                        prefs.edit().putBoolean(DebugFlags.PREF + key, checked).apply();
+                        button.post(this::render);
+                    });
+        }
+        ui.footer(g, getString(R.string.settings_debug_hint));
     }
 
     private void about() {

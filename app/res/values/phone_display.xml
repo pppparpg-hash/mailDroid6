@@ -26,4 +26,9 @@
     <string name="phone_ppi_auto">auto</string>
     <string name="phone_ppi_hint">Pixels per inch the iPhone believes it has: 100 to 1000. Empty or 0 is auto.</string>
     <string name="phone_ppi_bad">DPI must be between 100 and 1000</string>
+    <string name="settings_debug">Debug</string>
+    <string name="settings_debug_detail">%1$d of %2$d flags on · experiments</string>
+    <string name="settings_debug_on">on</string>
+    <string name="settings_debug_off">off</string>
+    <string name="settings_debug_hint">Each flag goes to iOS as --guest-env KEY=1. ikernel takes at most 16 per launch; the rest are dropped. iOS ignores names it does not know.</string>
 </resources>

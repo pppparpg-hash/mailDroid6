@@ -125,6 +125,10 @@ final class Kernel {
             cmd.add("--panel-port");
             cmd.add(String.valueOf(port));
         }
+        for (String env : DebugFlags.enabled(c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE))) {
+            cmd.add("--guest-env");
+            cmd.add(env);
+        }
         cmd.addAll(extra);
         boolean requestsGpu = BootStats.requestsGpu(cmd);
         java.util.List<String> program = lines(new File(home, "ikernel.run"));
