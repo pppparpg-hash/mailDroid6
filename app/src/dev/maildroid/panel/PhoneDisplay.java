@@ -27,6 +27,22 @@ final class PhoneDisplay {
         height = Math.round(points * 904f / 406f) * scale;
     }
 
+    /** iPad mini (6th): 1488x2266 at 2x, 326 ppi; the quality presets scale that panel. */
+    static final int[] PAD_WIDTHS = {1488, 1400, 1280, 1200, 1120, 1040, 960};
+
+    static String padSpec(int quality) {
+        int w = PAD_WIDTHS[Math.max(0, Math.min(PAD_WIDTHS.length - 1, quality))];
+        return w + "x" + Math.round(w * 2266f / 1488f) + "@326";
+    }
+
+    /** Apple Watch Series 9 41 mm: 352x430 at 2x, 326 ppi; presets scale that panel too. */
+    static final int[] WATCH_WIDTHS = {352, 330, 300, 280, 260, 240, 220};
+
+    static String watchSpec(int quality) {
+        int w = WATCH_WIDTHS[Math.max(0, Math.min(WATCH_WIDTHS.length - 1, quality))];
+        return w + "x" + Math.round(w * 430f / 352f) + "@326";
+    }
+
     static PhoneDisplay from(android.content.SharedPreferences prefs) {
         return new PhoneDisplay(prefs.getInt(QUALITY, 0), prefs.getInt(PTS, 0), prefs.getInt(PPI, 0));
     }

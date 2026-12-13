@@ -194,22 +194,28 @@ public final class SettingsActivity extends Activity {
                         button.post(this::render);
                     });
         }
-        if (Device.current(this) == Device.PHONE) {
+        if (Device.current(this).ios() || Device.current(this) == Device.WATCH) {
+            boolean phone = Device.current(this) == Device.PHONE;
+            boolean watch = Device.current(this) == Device.WATCH;
             android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
             PhoneDisplay display = PhoneDisplay.from(prefs);
             LinearLayout screen = group(getString(R.string.phone_display));
             row(screen, getString(R.string.phone_quality),
-                    getString(display.label()) + " · " + display.scale + "× · " + display.mode(),
+                    phone ? getString(display.label()) + " · " + display.scale + "× · " + display.mode()
+                            : getString(display.label()) + " · "
+                            + (watch ? PhoneDisplay.watchSpec(display.quality) : PhoneDisplay.padSpec(display.quality)),
                     v -> chooseDisplay(prefs, display));
-            row(screen, getString(R.string.phone_size), display.points + " pt",
-                    v -> choosePoints(prefs, display));
-            row(screen, getString(R.string.phone_ppi),
-                    display.ppi > 0 ? display.ppi + " ppi" : getString(R.string.phone_ppi_auto),
-                    v -> choosePpi(prefs, display));
-            String manual = prefs.getString(PhoneDisplay.MANUAL, "");
-            row(screen, getString(R.string.phone_manual),
-                    manual.isEmpty() ? getString(R.string.phone_manual_off) : manual,
-                    v -> chooseManual(prefs, manual.isEmpty() ? display.spec() : manual));
+            if (phone) {
+                row(screen, getString(R.string.phone_size), display.points + " pt",
+                        v -> choosePoints(prefs, display));
+                row(screen, getString(R.string.phone_ppi),
+                        display.ppi > 0 ? display.ppi + " ppi" : getString(R.string.phone_ppi_auto),
+                        v -> choosePpi(prefs, display));
+                String manual = prefs.getString(PhoneDisplay.MANUAL, "");
+                row(screen, getString(R.string.phone_manual),
+                        manual.isEmpty() ? getString(R.string.phone_manual_off) : manual,
+                        v -> chooseManual(prefs, manual.isEmpty() ? display.spec() : manual));
+            }
             // The default is worth knowing only while these still are; a choice just made says what it takes.
             ui.footer(screen, hint != null ? hint : getString(R.string.display_next_boot));
         }
