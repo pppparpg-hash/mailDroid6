@@ -14,4 +14,11 @@
     <string name="settings_glass">Frosted glass</string>
     <string name="settings_glass_on">on — panels and folders blur the wallpaper</string>
     <string name="settings_glass_off">off — no blur, the fastest</string>
+    <string name="phone_q_max">Maximum</string>
+    <string name="phone_q_high">High</string>
+    <string name="phone_q_below_high">Below high</string>
+    <string name="phone_q_mid">Medium</string>
+    <string name="phone_q_below_mid">Below medium</string>
+    <string name="phone_q_low">Low</string>
+    <string name="phone_q_lowest">Lowest</string>
 </resources>

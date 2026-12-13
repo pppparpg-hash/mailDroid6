@@ -14,4 +14,11 @@
     <string name="settings_glass">Матовое стекло</string>
     <string name="settings_glass_on">вкл — панели и папки размывают обои</string>
     <string name="settings_glass_off">выкл — без размытия, быстрее всего</string>
+    <string name="phone_q_max">Максимум</string>
+    <string name="phone_q_high">Высокое</string>
+    <string name="phone_q_below_high">Ниже высокого</string>
+    <string name="phone_q_mid">Среднее</string>
+    <string name="phone_q_below_mid">Ниже среднего</string>
+    <string name="phone_q_low">Низкое</string>
+    <string name="phone_q_lowest">Низчайшее</string>
 </resources>

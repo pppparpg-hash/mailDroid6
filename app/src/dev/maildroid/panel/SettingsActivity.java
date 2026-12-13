@@ -196,13 +196,11 @@ public final class SettingsActivity extends Activity {
         }
         if (Device.current(this) == Device.PHONE) {
             android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
-            PhoneDisplay display = new PhoneDisplay(prefs.getInt(PhoneDisplay.WIDTH, 390),
-                    prefs.getInt(PhoneDisplay.SCALE, 3));
+            PhoneDisplay display = PhoneDisplay.from(prefs);
             LinearLayout screen = group(getString(R.string.phone_display));
-            row(screen, getString(R.string.phone_zoom), getString(R.string.phone_points, display.points),
-                    v -> chooseDisplay(prefs, display, true));
-            row(screen, getString(R.string.phone_quality), display.scale + "× · " + display.mode(),
-                    v -> chooseDisplay(prefs, display, false));
+            row(screen, getString(R.string.phone_quality),
+                    getString(display.label()) + " · " + display.scale + "× · " + display.mode(),
+                    v -> chooseDisplay(prefs, display));
             String manual = prefs.getString(PhoneDisplay.MANUAL, "");
             row(screen, getString(R.string.phone_manual),
                     manual.isEmpty() ? getString(R.string.phone_manual_off) : manual,
@@ -298,20 +296,12 @@ public final class SettingsActivity extends Activity {
                 .show();
     }
 
-    private static String preset(int n) { return n == 0 ? "0.5×" : n + "×"; }
-
-    private void chooseDisplay(android.content.SharedPreferences prefs, PhoneDisplay current, boolean zoom) {
-        int[] choices = zoom ? PhoneDisplay.WIDTHS : new int[]{3, 2, 1, 0};
-        String[] labels = new String[choices.length];
-        int checked = 0;
-        for (int i = 0; i < choices.length; i++) {
-            int n = choices[i];
-            if (n == (zoom ? current.points : current.scale)) checked = i;
-            PhoneDisplay mode = zoom ? new PhoneDisplay(n, current.scale) : new PhoneDisplay(current.points, n);
-            labels[i] = zoom ? getString(R.string.phone_points, n) : preset(n) + " · " + mode.mode();
-        }
-        ui.choose(getString(zoom ? R.string.phone_zoom : R.string.phone_quality), labels, checked, which -> {
-            prefs.edit().putInt(zoom ? PhoneDisplay.WIDTH : PhoneDisplay.SCALE, choices[which]).apply();
+    private void chooseDisplay(android.content.SharedPreferences prefs, PhoneDisplay current) {
+        String[] labels = new String[PhoneDisplay.POINTS.length];
+        for (int i = 0; i < labels.length; i++)
+            labels[i] = getString(PhoneDisplay.LABELS[i]) + " · " + PhoneDisplay.specAt(i);
+        ui.choose(getString(R.string.phone_quality), labels, current.quality, which -> {
+            prefs.edit().putInt(PhoneDisplay.QUALITY, which).apply();
             hint = getString(R.string.phone_next_boot);
             render();
         });

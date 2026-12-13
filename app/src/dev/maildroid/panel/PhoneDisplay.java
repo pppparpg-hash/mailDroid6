@@ -3,39 +3,54 @@ package dev.maildroid.panel;
 
 /** The phone's logical size and the pixels drawn per point, fixed for one boot. */
 final class PhoneDisplay {
-    static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale", MANUAL = "manual";
-    static final int[] WIDTHS = {320, 346, 390, 460, 520};
-    final int points, scale, width, height;
+    static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale",
+            MANUAL = "manual", QUALITY = "quality";
 
-    PhoneDisplay(int requested, int quality) {
-        int valid = 390;
-        for (int w : WIDTHS) if (w == requested) valid = w;
-        points = valid;
-        boolean half = quality == 0;
-        scale = half ? 1 : (quality == 2 ? 2 : 3);
-        if (half) {
-            // 0.5×: half the pixels of 1×, the lowest quality the kernel can express.
-            width = Math.max(1, points / 2);
-            height = Math.max(1, Math.round(points * 422f / 390f) / 2);
-        } else {
-            width = points * scale;
-            // Round in points first so both backing scales have the same layout and even pixels.
-            height = 2 * Math.round(points * 422f / 390f) * scale;
-        }
+    /**
+     * The seven quality presets: logical width and pixels per point. The height keeps the
+     * panel's shape (904 points for 406), which is this screen's: 1218x2712 at the maximum.
+     */
+    static final int[] POINTS = {406, 380, 406, 360, 320, 280, 240};
+    static final int[] SCALES = {3, 3, 2, 2, 2, 2, 2};
+    static final int[] LABELS = {
+            R.string.phone_q_max, R.string.phone_q_high, R.string.phone_q_below_high,
+            R.string.phone_q_mid, R.string.phone_q_below_mid, R.string.phone_q_low,
+            R.string.phone_q_lowest};
+
+    final int points, scale, width, height, quality;
+
+    PhoneDisplay(int quality) {
+        this.quality = Math.max(0, Math.min(POINTS.length - 1, quality));
+        points = POINTS[this.quality];
+        scale = SCALES[this.quality];
+        width = points * scale;
+        height = Math.round(points * 904f / 406f) * scale;
+    }
+
+    static PhoneDisplay from(android.content.SharedPreferences prefs) {
+        return new PhoneDisplay(prefs.getInt(QUALITY, 0));
+    }
+
+    static String specAt(int i) {
+        PhoneDisplay d = new PhoneDisplay(i);
+        return d.spec();
     }
 
     String spec() { return mode() + "@" + scale; }
 
+    int label() { return LABELS[quality]; }
+
     PhoneDisplay effective(java.util.List<String> args) {
         int i = args.lastIndexOf("--phone-display");
-        if (i < 0) return standard() ? null : this;
-        if (i + 1 < args.size()) {
-            for (int w : WIDTHS) for (int s = 2; s <= 3; s++) {
-                PhoneDisplay candidate = new PhoneDisplay(w, s);
-                if (candidate.spec().equals(args.get(i + 1))) return candidate;
-            }
-        }
-        throw new IllegalArgumentException("Invalid --phone-display");
+        if (i >= 0 && i + 1 < args.size() && !validPresetSpec(args.get(i + 1)))
+            throw new IllegalArgumentException("Invalid --phone-display");
+        return this;
+    }
+
+    private static boolean validPresetSpec(String spec) {
+        for (int i = 0; i < POINTS.length; i++)
+            if (specAt(i).equals(spec)) return true;
+        return false;
     }
 
     /** A layout typed by hand: WIDTHxHEIGHT@scale[:PPI], within what the kernel accepts. */
@@ -47,6 +62,6 @@ final class PhoneDisplay {
         return w >= 80 && w <= 4096 && h >= 160 && h <= 4096;
     }
 
-    boolean standard() { return points == 390 && scale == 3; }
+    boolean standard() { return quality == 0; }
     String mode() { return width + "x" + height; }
 }
