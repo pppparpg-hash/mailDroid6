@@ -289,15 +289,17 @@ public final class SettingsActivity extends Activity {
                 .show();
     }
 
+    private static String preset(int n) { return n == 0 ? "0.5×" : n + "×"; }
+
     private void chooseDisplay(android.content.SharedPreferences prefs, PhoneDisplay current, boolean zoom) {
-        int[] choices = zoom ? PhoneDisplay.WIDTHS : new int[]{2, 3};
+        int[] choices = zoom ? PhoneDisplay.WIDTHS : new int[]{3, 2, 1, 0};
         String[] labels = new String[choices.length];
         int checked = 0;
         for (int i = 0; i < choices.length; i++) {
             int n = choices[i];
             if (n == (zoom ? current.points : current.scale)) checked = i;
             PhoneDisplay mode = zoom ? new PhoneDisplay(n, current.scale) : new PhoneDisplay(current.points, n);
-            labels[i] = zoom ? getString(R.string.phone_points, n) : n + "× · " + mode.mode();
+            labels[i] = zoom ? getString(R.string.phone_points, n) : preset(n) + " · " + mode.mode();
         }
         ui.choose(getString(zoom ? R.string.phone_zoom : R.string.phone_quality), labels, checked, which -> {
             prefs.edit().putInt(zoom ? PhoneDisplay.WIDTH : PhoneDisplay.SCALE, choices[which]).apply();

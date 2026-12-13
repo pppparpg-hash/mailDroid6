@@ -72,8 +72,8 @@ bool configure_display(const char* spec) {
   // The app offers a fixed grid and a layout typed by hand: WIDTHxHEIGHT@scale[:PPI].
   unsigned w = 0, h = 0, scale = 0, ppi = 0;
   if (sscanf(spec, "%ux%u@%u:%u", &w, &h, &scale, &ppi) < 3) return false;
-  if (scale != 2 && scale != 3) return false;
-  if (w < 600 || w > 2048 || h < 960 || h > 4096) return false;
+  if (scale < 1 || scale > 3) return false;
+  if (w < 80 || w > 4096 || h < 160 || h > 4096) return false;
   // No changes to the stored identity.
   g_id.panel_width = w;
   g_id.panel_height = h;
