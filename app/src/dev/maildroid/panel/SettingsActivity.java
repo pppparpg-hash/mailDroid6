@@ -77,7 +77,7 @@ public final class SettingsActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(12), dp(16), dp(4));
         back = new TextView(this);
-        back.setText("‹");
+        back.setText("вЂ№");
         back.setTextSize(34);
         back.setTextColor(GREEN);
         back.setPadding(dp(8), 0, dp(12), dp(4));
@@ -350,7 +350,7 @@ public final class SettingsActivity extends Activity {
     private void chooseDisplay(android.content.SharedPreferences prefs, PhoneDisplay current) {
         String[] labels = new String[PhoneDisplay.POINTS.length];
         for (int i = 0; i < labels.length; i++)
-            labels[i] = getString(PhoneDisplay.LABELS[i]) + " · " + PhoneDisplay.specAt(i);
+            labels[i] = getString(PhoneDisplay.LABELS[i]) + " · " + PhoneDisplay.presetSpec(i);
         ui.choose(getString(R.string.phone_quality), labels, current.quality, which -> {
             prefs.edit().putInt(PhoneDisplay.QUALITY, which).apply();
             hint = getString(R.string.phone_next_boot);
@@ -600,3 +600,4 @@ public final class SettingsActivity extends Activity {
         }
     }
 }
+
