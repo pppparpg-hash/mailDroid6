@@ -366,9 +366,14 @@ final class Gpu {
             Collections.addAll(o, "--guest-env", "CA_DISABLE_PRECOMPILED_PIPELINES=1",
                     "--guest-env", "CA_DISABLE_COMPRESSED_CG_IMAGES=1");
         }
-        Collections.addAll(o, "--guest-env", "RB_DISABLE_GPU=1",
-                "--guest-env", "CA_DISABLE_COMPUTE_BLUR=1",
-                "--guest-env", "CA_DISABLE_BACKDROP_COMPUTE=1");
+        Collections.addAll(o, "--guest-env", "RB_DISABLE_GPU=1");
+        // The frosted glass of panels and folders is CoreAnimation's backdrop blur. Disabled,
+        // the wallpaper shows through unblurred; enabled, it is drawn on the CPU and costs
+        // frames on a weak one, so the user chooses (Settings, on by default).
+        android.content.SharedPreferences prefs = c.getSharedPreferences("panel", Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("glass", true))
+            Collections.addAll(o, "--guest-env", "CA_DISABLE_COMPUTE_BLUR=1",
+                    "--guest-env", "CA_DISABLE_BACKDROP_COMPUTE=1");
         // iOS draws as often as this screen refreshes, up to the rate the system allows.
         // The fastest advertised mode can be above that (a 165 Hz mode on a panel capped
         // at 120 Hz): asking for it makes SurfaceFlinger repeat and drop frames unevenly.

@@ -210,6 +210,15 @@ public final class SettingsActivity extends Activity {
             // The default is worth knowing only while these still are; a choice just made says what it takes.
             ui.footer(screen, hint != null ? hint : getString(R.string.display_next_boot));
         }
+        android.content.SharedPreferences uiPrefs = getSharedPreferences("panel", MODE_PRIVATE);
+        boolean glass = uiPrefs.getBoolean("glass", true);
+        LinearLayout glassGroup = group(null);
+        ui.switchRow(glassGroup, getString(R.string.settings_glass),
+                getString(glass ? R.string.settings_glass_on : R.string.settings_glass_off), glass,
+                (button, checked) -> {
+                    uiPrefs.edit().putBoolean("glass", checked).apply();
+                    button.post(this::render);
+                });
         g = group(getString(R.string.panel_brightness));
         android.widget.SeekBar brightness = new android.widget.SeekBar(this);
         android.widget.Switch follow = WindowBrightness.controls(this, null, brightness);

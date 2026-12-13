@@ -11,4 +11,7 @@
     <string name="phone_manual_hint">Формат: ШxВ@масштаб[:PPI], например 780x1688@2:520. Применится при следующем запуске iPhone.</string>
     <string name="phone_manual_bad">Неверный формат: нужно ШxВ@масштаб[:PPI]</string>
     <string name="phone_manual_reset">Сбросить</string>
+    <string name="settings_glass">Матовое стекло</string>
+    <string name="settings_glass_on">вкл — панели и папки размывают обои</string>
+    <string name="settings_glass_off">выкл — без размытия, быстрее всего</string>
 </resources>
