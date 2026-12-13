@@ -4,7 +4,7 @@ package dev.maildroid.panel;
 /** The phone's logical size and the pixels drawn per point, fixed for one boot. */
 final class PhoneDisplay {
     static final String PREFS = "phone-display", QUALITY = "quality",
-            PTS = "points_override", PPI = "ppi", MANUAL = "manual";
+            PTS = "points_override", PPI = "ppi", PPI_PAD = "ppi_pad", MANUAL = "manual";
 
     /** The seven quality presets: logical width and pixels per point. */
     static final int[] POINTS = {406, 380, 406, 360, 320, 280, 240};
@@ -30,9 +30,9 @@ final class PhoneDisplay {
     /** iPad mini (6th): 1488x2266 at 2x, 326 ppi; the quality presets scale that panel. */
     static final int[] PAD_WIDTHS = {1488, 1400, 1280, 1200, 1120, 1040, 960};
 
-    static String padSpec(int quality) {
+    static String padSpec(int quality, int ppi) {
         int w = PAD_WIDTHS[Math.max(0, Math.min(PAD_WIDTHS.length - 1, quality))];
-        return w + "x" + Math.round(w * 2266f / 1488f) + "@326";
+        return w + "x" + Math.round(w * 2266f / 1488f) + "@" + (ppi > 0 ? ppi : 326);
     }
 
     /** Apple Watch Series 9 41 mm: 352x430 at 2x, 326 ppi; presets scale that panel too. */

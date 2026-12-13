@@ -200,21 +200,27 @@ public final class SettingsActivity extends Activity {
             android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
             PhoneDisplay display = PhoneDisplay.from(prefs);
             LinearLayout screen = group(getString(R.string.phone_display));
+            int padPpi = prefs.getInt(PhoneDisplay.PPI_PAD, 0);
             row(screen, getString(R.string.phone_quality),
                     phone ? getString(display.label()) + " · " + display.scale + "× · " + display.mode()
                             : getString(display.label()) + " · "
-                            + (watch ? PhoneDisplay.watchSpec(display.quality) : PhoneDisplay.padSpec(display.quality)),
+                            + (watch ? PhoneDisplay.watchSpec(display.quality) : PhoneDisplay.padSpec(display.quality, padPpi)),
                     v -> chooseDisplay(prefs, display));
             if (phone) {
                 row(screen, getString(R.string.phone_size), display.points + " pt",
                         v -> choosePoints(prefs, display));
                 row(screen, getString(R.string.phone_ppi),
                         display.ppi > 0 ? display.ppi + " ppi" : getString(R.string.phone_ppi_auto),
-                        v -> choosePpi(prefs, display));
+                        v -> choosePpi(prefs, PhoneDisplay.PPI, display.ppi));
                 String manual = prefs.getString(PhoneDisplay.MANUAL, "");
                 row(screen, getString(R.string.phone_manual),
                         manual.isEmpty() ? getString(R.string.phone_manual_off) : manual,
                         v -> chooseManual(prefs, manual.isEmpty() ? display.spec() : manual));
+            }
+            if (!phone && !watch) {
+                row(screen, getString(R.string.phone_ppi),
+                        padPpi > 0 ? padPpi + " ppi" : getString(R.string.phone_ppi_auto),
+                        v -> choosePpi(prefs, PhoneDisplay.PPI_PAD, padPpi));
             }
             // The default is worth knowing only while these still are; a choice just made says what it takes.
             ui.footer(screen, hint != null ? hint : getString(R.string.display_next_boot));
@@ -322,17 +328,17 @@ public final class SettingsActivity extends Activity {
         });
     }
 
-    private void choosePpi(android.content.SharedPreferences prefs, PhoneDisplay current) {
+    private void choosePpi(android.content.SharedPreferences prefs, String key, int currentPpi) {
         android.widget.EditText input = new android.widget.EditText(this);
         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        if (current.ppi > 0) input.setText(String.valueOf(current.ppi));
+        if (currentPpi > 0) input.setText(String.valueOf(currentPpi));
         input.setHint(getString(R.string.phone_ppi_auto));
         new android.app.AlertDialog.Builder(this)
                 .setTitle(R.string.phone_ppi)
                 .setMessage(R.string.phone_ppi_hint)
                 .setView(input)
                 .setNegativeButton(R.string.phone_manual_reset, (dialog, which) -> {
-                    prefs.edit().remove(PhoneDisplay.PPI).apply();
+                    prefs.edit().remove(key).apply();
                     hint = getString(R.string.phone_next_boot);
                     render();
                 })
@@ -344,8 +350,8 @@ public final class SettingsActivity extends Activity {
                                 android.widget.Toast.LENGTH_LONG).show();
                         return;
                     }
-                    if (v == 0) prefs.edit().remove(PhoneDisplay.PPI).apply();
-                    else prefs.edit().putInt(PhoneDisplay.PPI, v).apply();
+                    if (v == 0) prefs.edit().remove(key).apply();
+                    else prefs.edit().putInt(key, v).apply();
                     hint = getString(R.string.phone_next_boot);
                     render();
                 })

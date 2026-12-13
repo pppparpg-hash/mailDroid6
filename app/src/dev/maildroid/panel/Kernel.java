@@ -93,7 +93,8 @@ final class Kernel {
             // The iPad takes its panel as the Mac does; its quality presets scale the mini's 1488x2266.
             android.content.SharedPreferences prefs = c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE);
             cmd.add("--panel");
-            cmd.add(PhoneDisplay.padSpec(prefs.getInt(PhoneDisplay.QUALITY, 0)));
+            cmd.add(PhoneDisplay.padSpec(prefs.getInt(PhoneDisplay.QUALITY, 0),
+                    prefs.getInt(PhoneDisplay.PPI_PAD, 0)));
         } else if (device == Device.WATCH) {
             // watchOS takes the panel the way macOS does: its own presets, no phone identity.
             android.content.SharedPreferences prefs = c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE);
