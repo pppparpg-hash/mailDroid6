@@ -21,4 +21,9 @@
     <string name="phone_q_below_mid">Below medium</string>
     <string name="phone_q_low">Low</string>
     <string name="phone_q_lowest">Lowest</string>
+    <string name="phone_size">Interface size</string>
+    <string name="phone_ppi">DPI (ppi)</string>
+    <string name="phone_ppi_auto">auto</string>
+    <string name="phone_ppi_hint">Pixels per inch the iPhone believes it has: 100 to 1000. Empty or 0 is auto.</string>
+    <string name="phone_ppi_bad">DPI must be between 100 and 1000</string>
 </resources>

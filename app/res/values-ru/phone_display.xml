@@ -21,4 +21,9 @@
     <string name="phone_q_below_mid">Ниже среднего</string>
     <string name="phone_q_low">Низкое</string>
     <string name="phone_q_lowest">Низчайшее</string>
+    <string name="phone_size">Размер интерфейса</string>
+    <string name="phone_ppi">DPI (ppi)</string>
+    <string name="phone_ppi_auto">авто</string>
+    <string name="phone_ppi_hint">Сколько пикселей на дюйм думает iPhone: от 100 до 1000. Пусто или 0 — авто.</string>
+    <string name="phone_ppi_bad">DPI должен быть от 100 до 1000</string>
 </resources>

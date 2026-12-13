@@ -201,6 +201,11 @@ public final class SettingsActivity extends Activity {
             row(screen, getString(R.string.phone_quality),
                     getString(display.label()) + " · " + display.scale + "× · " + display.mode(),
                     v -> chooseDisplay(prefs, display));
+            row(screen, getString(R.string.phone_size), display.points + " pt",
+                    v -> choosePoints(prefs, display));
+            row(screen, getString(R.string.phone_ppi),
+                    display.ppi > 0 ? display.ppi + " ppi" : getString(R.string.phone_ppi_auto),
+                    v -> choosePpi(prefs, display));
             String manual = prefs.getString(PhoneDisplay.MANUAL, "");
             row(screen, getString(R.string.phone_manual),
                     manual.isEmpty() ? getString(R.string.phone_manual_off) : manual,
@@ -293,6 +298,52 @@ public final class SettingsActivity extends Activity {
                         });
                     }, "switch device").start();
                 })
+                .show();
+    }
+
+    private void choosePoints(android.content.SharedPreferences prefs, PhoneDisplay current) {
+        int[] list = PhoneDisplay.POINTS_LIST;
+        String[] labels = new String[list.length];
+        int checked = 0;
+        for (int i = 0; i < list.length; i++) {
+            labels[i] = list[i] + " pt";
+            if (list[i] == current.points) checked = i;
+        }
+        ui.choose(getString(R.string.phone_size), labels, checked, which -> {
+            prefs.edit().putInt(PhoneDisplay.PTS, list[which]).apply();
+            hint = getString(R.string.phone_next_boot);
+            render();
+        });
+    }
+
+    private void choosePpi(android.content.SharedPreferences prefs, PhoneDisplay current) {
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        if (current.ppi > 0) input.setText(String.valueOf(current.ppi));
+        input.setHint(getString(R.string.phone_ppi_auto));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.phone_ppi)
+                .setMessage(R.string.phone_ppi_hint)
+                .setView(input)
+                .setNegativeButton(R.string.phone_manual_reset, (dialog, which) -> {
+                    prefs.edit().remove(PhoneDisplay.PPI).apply();
+                    hint = getString(R.string.phone_next_boot);
+                    render();
+                })
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    int v = 0;
+                    try { v = Integer.parseInt(input.getText().toString().trim()); } catch (NumberFormatException ignored) { }
+                    if (v != 0 && (v < 100 || v > 1000)) {
+                        android.widget.Toast.makeText(this, R.string.phone_ppi_bad,
+                                android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    if (v == 0) prefs.edit().remove(PhoneDisplay.PPI).apply();
+                    else prefs.edit().putInt(PhoneDisplay.PPI, v).apply();
+                    hint = getString(R.string.phone_next_boot);
+                    render();
+                })
+                .setNeutralButton(android.R.string.cancel, null)
                 .show();
     }
 

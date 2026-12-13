@@ -3,40 +3,41 @@ package dev.maildroid.panel;
 
 /** The phone's logical size and the pixels drawn per point, fixed for one boot. */
 final class PhoneDisplay {
-    static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale",
-            MANUAL = "manual", QUALITY = "quality";
+    static final String PREFS = "phone-display", QUALITY = "quality",
+            PTS = "points_override", PPI = "ppi", MANUAL = "manual";
 
-    /**
-     * The seven quality presets: logical width and pixels per point. The height keeps the
-     * panel's shape (904 points for 406), which is this screen's: 1218x2712 at the maximum.
-     */
+    /** The seven quality presets: logical width and pixels per point. */
     static final int[] POINTS = {406, 380, 406, 360, 320, 280, 240};
     static final int[] SCALES = {3, 3, 2, 2, 2, 2, 2};
     static final int[] LABELS = {
             R.string.phone_q_max, R.string.phone_q_high, R.string.phone_q_below_high,
             R.string.phone_q_mid, R.string.phone_q_below_mid, R.string.phone_q_low,
             R.string.phone_q_lowest};
+    /** What the size row offers: more and less than the presets' own. */
+    static final int[] POINTS_LIST = {240, 270, 300, 320, 346, 360, 380, 390, 406, 430, 460, 490, 520};
 
-    final int points, scale, width, height, quality;
+    final int points, scale, width, height, quality, ppi;
 
-    PhoneDisplay(int quality) {
+    PhoneDisplay(int quality, int pointsOverride, int ppi) {
         this.quality = Math.max(0, Math.min(POINTS.length - 1, quality));
-        points = POINTS[this.quality];
-        scale = SCALES[this.quality];
+        this.scale = SCALES[this.quality];
+        this.points = pointsOverride > 0 ? pointsOverride : POINTS[this.quality];
+        this.ppi = ppi;
         width = points * scale;
         height = Math.round(points * 904f / 406f) * scale;
     }
 
     static PhoneDisplay from(android.content.SharedPreferences prefs) {
-        return new PhoneDisplay(prefs.getInt(QUALITY, 0));
+        return new PhoneDisplay(prefs.getInt(QUALITY, 0), prefs.getInt(PTS, 0), prefs.getInt(PPI, 0));
     }
 
-    static String specAt(int i) {
-        PhoneDisplay d = new PhoneDisplay(i);
-        return d.spec();
+    static String presetSpec(int i) {
+        return new PhoneDisplay(i, 0, 0).spec();
     }
 
-    String spec() { return mode() + "@" + scale; }
+    String spec() {
+        return mode() + "@" + scale + (ppi > 0 ? ":" + ppi : "");
+    }
 
     int label() { return LABELS[quality]; }
 
@@ -49,7 +50,7 @@ final class PhoneDisplay {
 
     private static boolean validPresetSpec(String spec) {
         for (int i = 0; i < POINTS.length; i++)
-            if (specAt(i).equals(spec)) return true;
+            if (presetSpec(i).equals(spec)) return true;
         return false;
     }
 
@@ -62,6 +63,6 @@ final class PhoneDisplay {
         return w >= 80 && w <= 4096 && h >= 160 && h <= 4096;
     }
 
-    boolean standard() { return quality == 0; }
+    boolean standard() { return quality == 0 && points == POINTS[0] && ppi == 0; }
     String mode() { return width + "x" + height; }
 }
