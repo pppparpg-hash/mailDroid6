@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="phone_display">Экран</string>
+    <string name="display_next_boot">Применится при следующем запуске iPhone.</string>
+    <string name="phone_zoom">Размер интерфейса</string>
+    <string name="phone_quality">Качество рендера</string>
+    <string name="phone_points">%1$d pt по ширине — меньше точек, крупнее интерфейс</string>
+    <string name="phone_next_boot">Сохранено. Остановите iDroid в настройках Android и откройте заново. По умолчанию 390 pt при 3×.</string>
+</resources>
