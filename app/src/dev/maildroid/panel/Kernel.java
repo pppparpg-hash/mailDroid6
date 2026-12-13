@@ -85,9 +85,10 @@ final class Kernel {
             } catch (IllegalArgumentException e) {
                 return launchFailed(c, boot, "Invalid phone display option", e);
             }
+            String manual = prefs.getString(PhoneDisplay.MANUAL, "");
             if (display != null && !extra.contains("--phone-display")) {
                 cmd.add("--phone-display");
-                cmd.add(display.spec());
+                cmd.add(manual.isEmpty() ? display.spec() : manual);
             }
         } else if (device == Device.MAC) {
             int[] geom = Device.macPanelGeometry(c);

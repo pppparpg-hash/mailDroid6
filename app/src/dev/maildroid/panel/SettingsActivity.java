@@ -203,6 +203,10 @@ public final class SettingsActivity extends Activity {
                     v -> chooseDisplay(prefs, display, true));
             row(screen, getString(R.string.phone_quality), display.scale + "× · " + display.mode(),
                     v -> chooseDisplay(prefs, display, false));
+            String manual = prefs.getString(PhoneDisplay.MANUAL, "");
+            row(screen, getString(R.string.phone_manual),
+                    manual.isEmpty() ? getString(R.string.phone_manual_off) : manual,
+                    v -> chooseManual(prefs, manual.isEmpty() ? display.spec() : manual));
             // The default is worth knowing only while these still are; a choice just made says what it takes.
             ui.footer(screen, hint != null ? hint : getString(R.string.display_next_boot));
         }
@@ -300,6 +304,35 @@ public final class SettingsActivity extends Activity {
             hint = getString(R.string.phone_next_boot);
             render();
         });
+    }
+
+    /** A layout typed by hand: the row keeps it until reset, and the kernel takes it as is. */
+    private void chooseManual(android.content.SharedPreferences prefs, String current) {
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setText(current);
+        input.setSingleLine(true);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.phone_manual)
+                .setMessage(R.string.phone_manual_hint)
+                .setView(input)
+                .setNegativeButton(R.string.phone_manual_reset, (dialog, which) -> {
+                    prefs.edit().remove(PhoneDisplay.MANUAL).apply();
+                    hint = getString(R.string.phone_next_boot);
+                    render();
+                })
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String spec = input.getText().toString().trim();
+                    if (!PhoneDisplay.valid(spec)) {
+                        android.widget.Toast.makeText(this, R.string.phone_manual_bad,
+                                android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    prefs.edit().putString(PhoneDisplay.MANUAL, spec).apply();
+                    hint = getString(R.string.phone_next_boot);
+                    render();
+                })
+                .setNeutralButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void about() {

@@ -3,7 +3,7 @@ package dev.maildroid.panel;
 
 /** The phone's logical size and the pixels drawn per point, fixed for one boot. */
 final class PhoneDisplay {
-    static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale";
+    static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale", MANUAL = "manual";
     static final int[] WIDTHS = {320, 346, 390, 460, 520};
     final int points, scale, width, height;
 
@@ -29,6 +29,15 @@ final class PhoneDisplay {
             }
         }
         throw new IllegalArgumentException("Invalid --phone-display");
+    }
+
+    /** A layout typed by hand: WIDTHxHEIGHT@scale[:PPI], within what the kernel accepts. */
+    static boolean valid(String spec) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^(\\d{3,4})x(\\d{3,4})@([23])(?::(\\d{2,3}))?$").matcher(spec);
+        if (!m.matches()) return false;
+        int w = Integer.parseInt(m.group(1)), h = Integer.parseInt(m.group(2));
+        return w >= 600 && w <= 2048 && h >= 960 && h <= 4096;
     }
 
     boolean standard() { return points == 390 && scale == 3; }

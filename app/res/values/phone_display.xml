@@ -6,4 +6,9 @@
     <string name="phone_quality">Rendering quality</string>
     <string name="phone_points">%1$d pt wide · fewer points enlarge the interface</string>
     <string name="phone_next_boot">Saved. Force stop iDroid in Android app settings and reopen it to apply. Default is 390 pt at 3×.</string>
+    <string name="phone_manual">Custom size and DPI</string>
+    <string name="phone_manual_off">not set · tap to configure</string>
+    <string name="phone_manual_hint">Format: WIDTHxHEIGHT@scale[:PPI], for example 780x1688@2:520. Applies at the next iPhone boot.</string>
+    <string name="phone_manual_bad">Invalid format: expected WIDTHxHEIGHT@scale[:PPI]</string>
+    <string name="phone_manual_reset">Reset</string>
 </resources>
